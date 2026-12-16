@@ -2,8 +2,6 @@
 
 A small MERN application for browsing books, keeping a guest or account cart, and creating book rental orders. The interface is intentionally simple; the main business rules live in the Express API.
 
-AI assistance was used to build this project with the recruiter's approval. The candidate should review the implementation and be ready to explain its features and tradeoffs.
-
 ## Requirements
 
 - Node.js 20 or newer
@@ -13,32 +11,48 @@ AI assistance was used to build this project with the recruiter's approval. The 
 ## Setup
 
 1. Copy `server/.env.example` to `server/.env`.
-2. Set `MONGODB_URI` and replace `JWT_SECRET` with a long random value.
-3. From the project root, install packages:
+2. Set `MONGODB_URI` and replace `JWT_SECRET` with a long random value. The example URI uses a MongoDB server on this computer at port `27017`:
+
+   ```env
+   MONGODB_URI=mongodb://127.0.0.1:27017/centrion_library
+   ```
+
+3. Start MongoDB **before** seeding or starting the app. If MongoDB is installed as a system service, start that service and leave it running. To run it directly instead, create a data folder and start `mongod` from the project root in a separate terminal:
+
+   ```powershell
+   New-Item -ItemType Directory -Force .local-data\mongo | Out-Null
+   mongod --dbpath .local-data\mongo --bind_ip 127.0.0.1 --port 27017
+   ```
+
+   Keep this terminal open. If PowerShell says `mongod` is not recognized, start the MongoDB service or run `mongod.exe` from your MongoDB installation's `bin` folder. If MongoDB uses a different port, update `MONGODB_URI` to match it. If using MongoDB Atlas, use its connection string instead; no local MongoDB process is needed.
+
+4. From the project root, install packages:
 
    ```bash
    npm install
    ```
 
-4. Seed the database with 20 sample books and their GridFS cover images:
+5. In a second terminal at the project root, seed the database with 20 sample books and their GridFS cover images:
 
    ```bash
    npm run seed
    ```
 
-5. Start the API and React app:
+6. Start the API and React app from the project root:
 
    ```bash
    npm run dev
    ```
 
-6. Open <http://localhost:5173>. The API is at <http://localhost:5000/api>.
+7. Open <http://localhost:5173>. The API is at <http://localhost:5000/api>.
 
 The seed command does not replace an existing catalog. To start with a fresh demo database, point `MONGODB_URI` at a new database name before seeding.
 
 ## Email setup
 
-Checkout records the rental and prints an email preview in the server console when SMTP settings are blank. To send a real confirmation, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `EMAIL_FROM` in `server/.env`. For Gmail, use an app password with SMTP enabled. A failed email does not remove a rental order; the checkout response and order confirmation page report the email status.
+Checkout records the rental and prints an email preview in the server console when SMTP settings are blank. To send a real confirmation, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `EMAIL_FROM` in `server/.env` using the outgoing mail settings for the sender mailbox. `SMTP_USER` and `SMTP_PASS` are credentials for the application's sender mailbox; they are not the credentials of users who register. The app sends each receipt to the email address on that user's account.
+
+For Gmail, enable 2-Step Verification and use a Google app password as `SMTP_PASS` (not the normal account password). Keep these credentials in `server/.env`; do not commit that file. A failed email does not remove a rental order; the checkout response and order confirmation page report the email status.
 
 ## Frontend design
 
