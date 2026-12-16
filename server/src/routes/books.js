@@ -3,6 +3,7 @@ import multer from 'multer';
 import Book from '../models/Book.js';
 import { getGridBucket } from '../config/db.js';
 import { requireAuth } from '../middleware/auth.js';
+import path from 'node:path';
 
 const router = Router();
 const upload = multer({
@@ -21,8 +22,7 @@ const upload = multer({
 function finishUpload(bucket, file) {
   return new Promise((resolve, reject) => {
     const stream = bucket.openUploadStream(file.originalname, {
-      contentType: file.mimetype,
-      metadata: { uploadedAt: new Date() },
+      metadata: { contentType: file.mimetype, uploadedAt: new Date() },
     });
     stream.on('error', reject);
     stream.on('finish', () => resolve(stream.id));
@@ -67,7 +67,16 @@ router.get('/:id/cover', async (req, res, next) => {
     const bucket = getGridBucket();
     const files = await bucket.find({ _id: book.coverFileId }).toArray();
     if (!files.length) return res.status(404).json({ message: 'Cover image not found.' });
-    res.set('Content-Type', files[0].contentType || 'application/octet-stream');
+    const extension = path.extname(files[0].filename || '').toLowerCase();
+    const imageTypes = {
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.png': 'image/png',
+      '.webp': 'image/webp',
+      '.svg': 'image/svg+xml',
+    };
+    const contentType = files[0].metadata?.contentType || imageTypes[extension] || 'application/octet-stream';
+    res.set('Content-Type', contentType);
     bucket.openDownloadStream(book.coverFileId).on('error', next).pipe(res);
   } catch (error) {
     next(error);
