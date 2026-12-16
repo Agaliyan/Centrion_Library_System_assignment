@@ -1,0 +1,14 @@
+node_modules/
+**/node_modules/
+client/dist/
+.env
+**/.env
+npm-debug.log*
+.agents/skills/
+.agents/.skill-lock.json
+.impeccable/
+.npm-cache/
+.local-data/
+.local-logs/
+.tmp/
+Library_Book_Rental_Management_Assignment.pdf
